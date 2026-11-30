@@ -10,8 +10,8 @@ android {
         applicationId = "com.example.tiktokalerts"
         minSdk = 26
         targetSdk = 35
-        versionCode = 25
-        versionName = "2.5"
+        versionCode = 26
+        versionName = "2.6"
     }
 }
 

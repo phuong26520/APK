@@ -308,10 +308,15 @@
                 android:orientation="vertical">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
                     <Button android:id="@+id/overlayTest" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:minWidth="0dp" android:padding="2dp" android:text="TEST" android:textSize="12sp" />
-                    <Button android:id="@+id/overlayMinus" android:layout_width="48dp" android:layout_height="40dp" android:minWidth="0dp" android:padding="0dp" android:text="−" android:textSize="18sp" />
-                    <Button android:id="@+id/overlayPlus" android:layout_width="48dp" android:layout_height="40dp" android:minWidth="0dp" android:padding="0dp" android:text="+" android:textSize="18sp" />
+                    <Button android:id="@+id/overlayTextSizeMinus" android:layout_width="48dp" android:layout_height="40dp" android:minWidth="0dp" android:padding="0dp" android:text="−" android:textSize="18sp" />
+                    <TextView android:id="@+id/overlayTextSizeValue" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:gravity="center" android:text="Cỡ chữ" android:textColor="@color/live_text" />
+                    <Button android:id="@+id/overlayTextSizePlus" android:layout_width="48dp" android:layout_height="40dp" android:minWidth="0dp" android:padding="0dp" android:text="+" android:textSize="18sp" />
                 </LinearLayout>
-                <EditText android:id="@+id/overlayCount" android:layout_width="match_parent" android:layout_height="40dp" android:inputType="number" android:hint="Số khung (1-9)" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <Button android:id="@+id/overlayCountMinus" android:layout_width="48dp" android:layout_height="40dp" android:minWidth="0dp" android:padding="0dp" android:text="−" android:textSize="18sp" />
+                    <TextView android:id="@+id/overlayCountValue" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:gravity="center" android:text="Số lượng: 1" android:textColor="@color/live_text" />
+                    <Button android:id="@+id/overlayCountPlus" android:layout_width="48dp" android:layout_height="40dp" android:minWidth="0dp" android:padding="0dp" android:text="+" android:textSize="18sp" />
+                </LinearLayout>
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
                     <CheckBox android:id="@+id/overlayGift" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Quà" />
                     <CheckBox android:id="@+id/overlayLike" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tim" />
