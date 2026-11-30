@@ -74,6 +74,8 @@ public class MainActivity extends AppCompatActivity {
     };
     private final Handler handler = new Handler();
     private long startedAt;
+    private android.widget.ScrollView mainScroll;
+    private int savedScrollY;
     private android.app.Dialog versionDialog;
     private final Runnable statusPoll = new Runnable() {
         @Override public void run() {
@@ -100,6 +102,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state); setContentView(R.layout.activity_main);
+        mainScroll = findViewById(R.id.mainScroll); savedScrollY = state != null ? state.getInt("overlay_scroll_y", getSharedPreferences("main", MODE_PRIVATE).getInt("overlay_scroll_y", 0)) : getSharedPreferences("main", MODE_PRIVATE).getInt("overlay_scroll_y", 0); mainScroll.post(() -> mainScroll.scrollTo(0, savedScrollY));
         account = findViewById(R.id.account); hostName = findViewById(R.id.hostName);
         tts = findViewById(R.id.tts); voiceStyle = findViewById(R.id.voiceStyle); pitchSeek = findViewById(R.id.pitchSeek); rateSeek = findViewById(R.id.rateSeek); voiceVolumeSeek = findViewById(R.id.voiceVolumeSeek); effectVolumeSeek = findViewById(R.id.effectVolumeSeek); voiceVolumeLabel = findViewById(R.id.voiceVolumeLabel); effectVolumeLabel = findViewById(R.id.effectVolumeLabel); pitchLabel = findViewById(R.id.pitchLabel); rateLabel = findViewById(R.id.rateLabel); status = findViewById(R.id.status); uptime = findViewById(R.id.uptime); detail = findViewById(R.id.detail); log = findViewById(R.id.log); liveState = findViewById(R.id.liveState); events = findViewById(R.id.events); giftIcon = findViewById(R.id.giftIcon);
         Button start = findViewById(R.id.start); Button stop = findViewById(R.id.stop); Button clearLog = findViewById(R.id.clearLog); Button clearEvents = findViewById(R.id.clearEvents);
@@ -144,7 +147,7 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.overlayEditPosition).setOnClickListener(v -> { boolean editing = Boolean.TRUE.equals(v.getTag()); v.setTag(!editing); Intent action = new Intent(this, AlertService.class).setAction(editing ? AlertService.OVERLAY_END_EDIT : AlertService.OVERLAY_START_EDIT); startService(action); ((Button)v).setText(editing ? "CHỈNH VỊ TRÍ" : "XONG"); });
         CheckBox gift = findViewById(R.id.overlayGift), like = findViewById(R.id.overlayLike), follow = findViewById(R.id.overlayFollow), share = findViewById(R.id.overlayShare); gift.setChecked(p.getBoolean("overlay_kind_gift", true)); like.setChecked(p.getBoolean("overlay_kind_like", true)); follow.setChecked(p.getBoolean("overlay_kind_follow", true)); share.setChecked(p.getBoolean("overlay_kind_share", true));
         android.widget.CompoundButton.OnCheckedChangeListener kinds = (button, checked) -> { String key = button == gift ? "gift" : button == like ? "like" : button == follow ? "follow" : "share"; p.edit().putBoolean("overlay_kind_" + key, checked).apply(); addEventLog(checked ? "OVERLAY_KIND_ENABLED" : "OVERLAY_KIND_DISABLED"); }; gift.setOnCheckedChangeListener(kinds); like.setOnCheckedChangeListener(kinds); follow.setOnCheckedChangeListener(kinds); share.setOnCheckedChangeListener(kinds);
-        findViewById(R.id.overlayTest).setOnClickListener(v -> { String kind = gift.isChecked() ? "gift" : like.isChecked() ? "like" : follow.isChecked() ? "follow" : share.isChecked() ? "share" : ""; if (kind.isEmpty()) { addEventLog("OVERLAY_CONFIG_INVALID"); Toast.makeText(this, "Hãy bật ít nhất một loại thông báo", Toast.LENGTH_SHORT).show(); return; } if (!overlayEnabled.isChecked()) { Toast.makeText(this, "Hãy bật thông báo nổi trước", Toast.LENGTH_SHORT).show(); return; } Intent test = new Intent(this, AlertService.class).setAction(AlertService.OVERLAY_EVENT).putExtra("kind", kind).putExtra("message", "Ví dụ thông báo: người xem đã " + ("gift".equals(kind) ? "tặng quà" : "like".equals(kind) ? "thả tim" : kind)); startService(test); addEventLog("OVERLAY_TEST"); });
+        findViewById(R.id.overlayTest).setOnClickListener(v -> { String kind = gift.isChecked() ? "gift" : like.isChecked() ? "like" : follow.isChecked() ? "follow" : share.isChecked() ? "share" : ""; if (kind.isEmpty()) { addEventLog("OVERLAY_CONFIG_INVALID"); Toast.makeText(this, "Hãy bật ít nhất một loại thông báo", Toast.LENGTH_SHORT).show(); return; } if (!overlayEnabled.isChecked()) { Toast.makeText(this, "Hãy bật thông báo nổi trước", Toast.LENGTH_SHORT).show(); return; } if (!Settings.canDrawOverlays(this)) { addEventLog("OVERLAY_WAITING_PERMISSION"); startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName()))); } Intent test = new Intent(this, AlertService.class).setAction(AlertService.OVERLAY_EVENT).putExtra("kind", kind).putExtra("message", "Ví dụ thông báo: người xem đã " + ("gift".equals(kind) ? "tặng quà" : "like".equals(kind) ? "thả tim" : kind)); startService(test); addEventLog("OVERLAY_TEST"); });
         // Text size and count controls are handled by the dedicated listeners above.
         findViewById(R.id.overlayPortrait).setOnClickListener(v -> { p.edit().putString("overlay_orientation", "portrait").apply(); setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT); startService(new Intent(this, AlertService.class).setAction(AlertService.OVERLAY_REFRESH)); });
         findViewById(R.id.overlayLandscape).setOnClickListener(v -> { p.edit().putString("overlay_orientation", "landscape").apply(); setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE); startService(new Intent(this, AlertService.class).setAction(AlertService.OVERLAY_REFRESH)); });
@@ -286,6 +289,7 @@ public class MainActivity extends AppCompatActivity {
         });
     }
     private void stopAlerts() { stopService(new Intent(this, AlertService.class)); speakConfirmation("Đã ngừng theo dõi LIVE"); startedAt = 0; handler.removeCallbacks(clock); handler.removeCallbacks(statusPoll); status.setText("● Đã dừng"); detail.setText("Đã dừng WebSocket và TTS"); uptime.setText("Thời gian hoạt động: 00:00:00"); }
+    @Override protected void onSaveInstanceState(Bundle outState) { if (mainScroll != null) { savedScrollY = mainScroll.getScrollY(); getSharedPreferences("main", MODE_PRIVATE).edit().putInt("overlay_scroll_y", savedScrollY).apply(); outState.putInt("overlay_scroll_y", savedScrollY); } super.onSaveInstanceState(outState); }
     @Override protected void onResume() {
         super.onResume();
         if (getSharedPreferences("main", MODE_PRIVATE).getBoolean("running", false)) startService(new Intent(this, AlertService.class).setAction(AlertService.OVERLAY_REFRESH));
