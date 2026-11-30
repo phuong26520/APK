@@ -19,6 +19,7 @@ import android.media.SoundPool;
 import java.io.File;
 import java.io.InputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.net.URL;
 import androidx.annotation.Nullable;
 import okhttp3.*;
@@ -36,6 +37,7 @@ public class AlertService extends Service {
     public static final String START = "START";
     private static final int NOTIFICATION_ID = 42;
     private final OkHttpClient http = new OkHttpClient.Builder().pingInterval(20, TimeUnit.SECONDS).build();
+    private final ExecutorService preloadExecutor = Executors.newSingleThreadExecutor();
     private boolean reminderDue;
     private static final class Clip {
         final String url, kind; final int priority;
@@ -71,6 +73,7 @@ public class AlertService extends Service {
     private final ArrayList<WindowManager.LayoutParams> overlayParams = new ArrayList<>();
     private final ArrayList<Integer> overlaySlots = new ArrayList<>();
     private final Map<View, Runnable> overlayTimeouts = new HashMap<>();
+    private final Map<View, String> overlayIds = new HashMap<>();
     private boolean overlayEditing;
     private void overlayLog(String value) { addEvent("OVERLAY_" + value); }
     private boolean overlayKindEnabled(String kind, SharedPreferences p) { return p.getBoolean("overlay_kind_" + kind, !"member".equals(kind) && !"social_join".equals(kind)); }
@@ -78,15 +81,17 @@ public class AlertService extends Service {
     private void filterOverlayQueue(SharedPreferences p) { overlayQueue.removeIf(item -> !overlayKindEnabled(item.kind, p)); }
     private void enqueueOverlay(String kind, String message) {
         SharedPreferences p = getSharedPreferences("main", MODE_PRIVATE); filterOverlayQueue(p); if (!p.getBoolean("overlay_enabled", true)) { overlayLog("TEST_REJECTED_DISABLED"); return; } if (!overlayKindEnabled(kind, p)) { overlayLog("TEST_REJECTED_KIND_" + kind); return; }
+        if ("test".equals(kind)) { overlayQueue.removeIf(item -> "test".equals(item.kind)); for (int i = overlayViews.size() - 1; i >= 0; i--) if ("test".equals(overlayIds.get(overlayViews.get(i)))) removeOverlayAt(i, "TEST_REPLACED"); }
         if (overlayQueue.size() >= 9) overlayQueue.removeFirst(); overlayQueue.addLast(new OverlayItem(kind, message)); overlayLog("QUEUE_ADD"); showOverlayQueue();
     }
+    private void removeOverlayAt(int index, String reason) { View view = overlayViews.get(index); Runnable timeout = overlayTimeouts.remove(view); if (timeout != null) handler.removeCallbacks(timeout); try { ((WindowManager)getSystemService(WINDOW_SERVICE)).removeView(view); } catch (Exception ignored) {} overlayViews.remove(index); overlayParams.remove(index); overlaySlots.remove(index); overlayIds.remove(view); overlayLog("HIDE reason=" + reason); }
     private int nextOverlaySlot() { for (int slot = 0; slot < 9; slot++) if (!overlaySlots.contains(slot)) return slot; return 0; }
     private void seedOrientationPositions(SharedPreferences p, String orientation) { String other = "landscape".equals(orientation) ? "portrait" : "landscape"; SharedPreferences.Editor e = p.edit(); for (int slot = 0; slot < 9; slot++) { String target = "overlay_" + orientation + "_position_" + slot; if (!p.contains(target + "_x")) { int oldX = p.getInt("overlay_" + other + "_position_" + slot + "_x", p.getInt("overlay_position_" + slot + "_x", 20)); int oldY = p.getInt("overlay_" + other + "_position_" + slot + "_y", p.getInt("overlay_position_" + slot + "_y", 100 + slot * 90)); e.putInt(target + "_x", oldX).putInt(target + "_y", oldY); } } e.apply(); }
     private void showOverlayQueue() {
         if (!Settings.canDrawOverlays(this)) return;
         SharedPreferences p = getSharedPreferences("main", MODE_PRIVATE); int count = Math.max(1, Math.min(9, p.getInt("overlay_count", 1))); String orientation = p.getString("overlay_orientation", "portrait"); seedOrientationPositions(p, orientation); filterOverlayQueue(p);
         WindowManager wm = (WindowManager) getSystemService(WINDOW_SERVICE);
-        while (overlayViews.size() > count) { int last = overlayViews.size() - 1; try { wm.removeView(overlayViews.remove(last)); } catch (Exception ignored) {} overlayParams.remove(last); overlaySlots.remove(last); }
+        while (overlayViews.size() > count) { int last = overlayViews.size() - 1; View removed = overlayViews.remove(last); Runnable oldTimeout = overlayTimeouts.remove(removed); if (oldTimeout != null) handler.removeCallbacks(oldTimeout); try { wm.removeView(removed); } catch (Exception ignored) {} overlayParams.remove(last); overlaySlots.remove(last); /* Keep the slot coordinates in SharedPreferences for later count increases. */ }
         while (overlayViews.size() < count && !overlayQueue.isEmpty()) {
             OverlayItem item = overlayQueue.removeFirst();
             TextView view = new TextView(this); view.setTextColor(Color.rgb(50, 205, 50)); view.setTextSize(p.getInt("overlay_text_size", 18)); view.setGravity(Gravity.CENTER); view.setPadding(2, 0, 2, 0); view.setBackgroundColor(Color.TRANSPARENT); view.setShadowLayer(5, 2, 2, Color.BLACK);
@@ -145,14 +150,14 @@ public class AlertService extends Service {
         if (languageStatus == TextToSpeech.LANG_MISSING_DATA || languageStatus == TextToSpeech.LANG_NOT_SUPPORTED) setStatus("TTS: engine chưa có dữ liệu tiếng Việt");
     }
     private void preloadQuickAudio() {
-        Executors.newSingleThreadExecutor().execute(() -> {
-            try {
+        SharedPreferences cachePrefs = getSharedPreferences("main", MODE_PRIVATE); long lastCheck = cachePrefs.getLong("audio_manifest_checked_at", 0); if (System.currentTimeMillis() - lastCheck < 6 * 60 * 60 * 1000L) return;
+        preloadExecutor.execute(() -> { for (int attempt = 0; attempt < 2 && !stopping; attempt++) { try {
                 JSONObject root = new JSONObject(new String(new URL("https://henkeo.net/live/audio-manifest").openStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
-                org.json.JSONArray items = root.optJSONArray("items"); if (items == null) return;
+                org.json.JSONArray items = root.optJSONArray("items"); if (items == null) throw new IOException("Manifest items missing");
                 File dir = new File(getCacheDir(), "live-audio"); dir.mkdirs();
                 for (int i = 0; i < items.length(); i++) { JSONObject item = items.getJSONObject(i); String filename = item.getString("filename"); File target = new File(dir, filename); if (target.length() == 0) downloadClip(item.getString("audio_url"), target); }
-            } catch (Exception error) { setStatus("AUDIO CACHE: chưa tải được câu nhanh - " + error.getMessage()); }
-        });
+                cachePrefs.edit().putLong("audio_manifest_checked_at", System.currentTimeMillis()).apply(); return;
+            } catch (Exception error) { if (attempt == 1) setStatus("AUDIO CACHE: chưa tải được câu nhanh - " + error.getMessage()); else try { Thread.sleep(1500); } catch (InterruptedException ignored) { Thread.currentThread().interrupt(); return; } } } });
     }
     private void connect() {
         if (stopping) return;
@@ -210,7 +215,7 @@ public class AlertService extends Service {
             if ("like".equals(kind)) { message = name + " đã thả tim"; speech = name + " đã thả tim"; }
             if ("gift".equals(kind)) { getSharedPreferences("main", MODE_PRIVATE).edit().putString("gift_name", event.optString("gift_name", "một món quà")).putString("gift_icon_url", event.optString("gift_icon_url", "")).apply(); }
             addEvent(kind.toUpperCase(Locale.ROOT) + ": " + message);
-            if ("gift".equals(kind) || "like".equals(kind) || "follow".equals(kind) || "share".equals(kind) || "member".equals(kind) || "social_join".equals(kind)) enqueueOverlay(kind, message);
+            if ("gift".equals(kind) || "like".equals(kind) || "follow".equals(kind) || "share".equals(kind) || "chat".equals(kind) || "member".equals(kind) || "social_join".equals(kind)) { String overlayKind = kind; String overlayMessage = message; handler.post(() -> { try { overlayLog("EVENT_UI kind=" + overlayKind); enqueueOverlay(overlayKind, overlayMessage); } catch (RuntimeException uiError) { overlayLog("EVENT_UI_ERROR kind=" + overlayKind + " error=" + uiError.getClass().getSimpleName()); } }); }
             String audioUrl = event.optString("audio_url", "").trim();
             if (!audioUrl.isBlank()) { addEvent("AUDIO: đang phát giọng VPS"); playAudio(audioUrl, kind, event.optInt("priority", "gift".equals(kind) ? 200 : ("member".equals(kind) || "social_join".equals(kind) ? 80 : ("like".equals(kind) ? 0 : 10)))); }
             else if (!("chat".equals(kind) && message.contains("tin nhắn bị ẩn"))) { addEvent("AUDIO ERROR: missing audio_url from VPS"); setStatus("AUDIO ERROR: server did not send audio_url for event"); }
@@ -476,6 +481,6 @@ public class AlertService extends Service {
         if (i == null || !START.equals(i.getAction())) { stopSelf(); return START_NOT_STICKY; }
         return START_NOT_STICKY;
     }
-    @Override public void onDestroy() { stopping = true; removeAllOverlays(); handler.removeCallbacks(shareReminder); while (!effects.isEmpty()) releaseEffect(effects.getFirst()); handler.removeCallbacks(uptime); handler.removeCallbacks(reconnectTask); getSharedPreferences("main", MODE_PRIVATE).edit().putBoolean("running", false).putString("status", "Đã dừng").apply(); if (socket != null) { socket.cancel(); socket = null; } http.dispatcher().executorService().shutdown(); if (audioPlayer != null) { audioPlayer.release(); audioPlayer = null; } if (tts != null) { tts.stop(); tts.shutdown(); } if (soundPool != null) { soundPool.release(); soundPool = null; } super.onDestroy(); }
+    @Override public void onDestroy() { stopping = true; removeAllOverlays(); handler.removeCallbacks(shareReminder); while (!effects.isEmpty()) releaseEffect(effects.getFirst()); handler.removeCallbacks(uptime); handler.removeCallbacks(reconnectTask); getSharedPreferences("main", MODE_PRIVATE).edit().putBoolean("running", false).putString("status", "Đã dừng").apply(); if (socket != null) { socket.cancel(); socket = null; } http.dispatcher().executorService().shutdown(); preloadExecutor.shutdownNow(); if (audioPlayer != null) { audioPlayer.release(); audioPlayer = null; } if (tts != null) { tts.stop(); tts.shutdown(); } if (soundPool != null) { soundPool.release(); soundPool = null; } super.onDestroy(); }
     @Nullable @Override public android.os.IBinder onBind(Intent intent) { return null; }
 }
