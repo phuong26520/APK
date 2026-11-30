@@ -1,0 +1,11 @@
+<resources>
+    <color name="live_yellow">#F6C945</color>
+    <color name="live_yellow_dark">#D99F00</color>
+    <color name="live_bg">#FFF9EA</color>
+    <color name="live_card">#FFFFFF</color>
+    <color name="live_text">#252525</color>
+    <color name="live_muted">#6F6A5E</color>
+    <color name="live_border">#EADDAF</color>
+    <color name="live_green">#159B72</color>
+    <color name="live_red">#C34242</color>
+</resources>

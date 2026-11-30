@@ -1,0 +1,8 @@
+<resources>
+    <string-array name="voice_styles">
+        <item>Tiếng Việt tự nhiên</item>
+        <item>Anime nhẹ</item>
+        <item>Nhanh, vui</item>
+        <item>Miền Nam (nếu máy hỗ trợ)</item>
+    </string-array>
+</resources>

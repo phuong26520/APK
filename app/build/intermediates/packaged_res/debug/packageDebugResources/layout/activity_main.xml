@@ -1,0 +1,363 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/screen_bg">
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/live_yellow"
+            android:gravity="center_vertical"
+            android:orientation="vertical"
+            android:padding="18dp">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="LIVE"
+                android:textColor="#302500"
+                android:textSize="30sp"
+                android:textStyle="bold" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="TikTok Live Alert • chạy nền nhẹ"
+                android:textColor="#5B4700"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/panel_bg"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/status"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="● Đã dừng"
+                android:textColor="@color/live_green"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+            <TextView
+                android:id="@+id/uptime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="5dp"
+                android:text="Thời gian hoạt động: 00:00:00"
+                android:textColor="@color/live_muted" />
+            <TextView
+                android:id="@+id/detail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Chi tiết kết nối sẽ hiện ở đây"
+                android:textColor="@color/live_muted"
+                android:textIsSelectable="true"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/panel_bg"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/liveState"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="LIVE: Chưa xác định\nNgười xem: --"
+                android:textColor="@color/live_text"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+            <ImageView
+                android:id="@+id/giftIcon"
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:layout_marginTop="8dp"
+                android:contentDescription="Icon quà LIVE"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="Lịch sử sự kiện"
+            android:textColor="@color/live_text"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="230dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/panel_bg"
+            android:fillViewport="true"
+            android:scrollbars="vertical">
+            <TextView
+                android:id="@+id/events"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="220dp"
+                android:padding="2dp"
+                android:text="Chưa nhận event LIVE"
+                android:textColor="@color/live_text"
+                android:textIsSelectable="true"
+                android:textSize="13sp" />
+        </ScrollView>
+        <Button
+            android:id="@+id/clearEvents"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:backgroundTint="@color/live_yellow"
+            android:text="XÓA LỊCH SỬ EVENT"
+            android:textColor="#302500" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:text="Nhật ký mã lỗi"
+            android:textColor="@color/live_text"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="210dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/panel_bg"
+            android:fillViewport="true"
+            android:scrollbars="vertical">
+            <TextView
+                android:id="@+id/log"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="200dp"
+                android:padding="2dp"
+                android:text="Chưa có nhật ký"
+                android:textColor="@color/live_text"
+                android:textIsSelectable="true"
+                android:textSize="13sp" />
+        </ScrollView>
+        <Button
+            android:id="@+id/clearLog"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:backgroundTint="@color/live_yellow"
+            android:text="XÓA NHẬT KÝ"
+            android:textColor="#302500" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/panel_bg"
+            android:orientation="vertical">
+            <EditText
+                android:id="@+id/account"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Username TikTok, ví dụ: phzg999"
+                android:inputType="text"
+                android:singleLine="true"
+                android:textColor="@color/live_text"
+                android:textColorHint="@color/live_muted" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Chỉ nhập username, không nhập @ hoặc token."
+                android:textColor="@color/live_muted"
+                android:textSize="12sp" />
+            <EditText
+                android:id="@+id/hostName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:hint="Tên gọi chủ phòng, ví dụ: Dorami (có thể để trống)"
+                android:inputType="textCapSentences"
+                android:singleLine="true"
+                android:textColor="@color/live_text"
+                android:textColorHint="@color/live_muted" />
+            <Switch
+                android:id="@+id/tts"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Đọc TTS"
+                android:textColor="@color/live_text"
+                android:checked="true" />
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Phong cách giọng đọc"
+                android:textColor="@color/live_text"
+                android:textStyle="bold"
+                android:visibility="gone" />
+            <Spinner
+                android:id="@+id/voiceStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:entries="@array/voice_styles"
+                android:visibility="gone" />
+            <TextView
+                android:id="@+id/voicePreview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Cao độ 1.20 • tốc độ 1.05"
+                android:textColor="@color/live_muted"
+                android:textSize="12sp" />
+            <TextView
+                android:id="@+id/pitchLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Cao độ: 1.20"
+                android:textColor="@color/live_text"
+                android:textSize="13sp" />
+            <SeekBar
+                android:id="@+id/pitchSeek"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="150"
+                android:progress="70" />
+            <TextView
+                android:id="@+id/rateLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Tốc độ: 1.05"
+                android:textColor="@color/live_text"
+                android:textSize="13sp" />
+            <SeekBar
+                android:id="@+id/rateSeek"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="150"
+                android:progress="55" />
+            <TextView
+                android:id="@+id/voiceVolumeLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Âm lượng voice: 65%"
+                android:textColor="@color/live_text" />
+            <SeekBar
+                android:id="@+id/voiceVolumeSeek"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="100"
+                android:progress="65" />
+            <TextView
+                android:id="@+id/effectVolumeLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Âm lượng effect: 90%"
+                android:textColor="@color/live_text" />
+            <SeekBar
+                android:id="@+id/effectVolumeSeek"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="100"
+                android:progress="90" />
+            <Button
+                android:id="@+id/testVoice"
+                android:visibility="gone"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:backgroundTint="@color/live_yellow"
+                android:text="NGHE THỬ GIỌNG"
+                android:textColor="#302500" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/overlayControls"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/panel_bg"
+            android:orientation="vertical"
+            android:padding="10dp">
+            <Switch
+                android:id="@+id/overlayEnabled"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Hiển thị thông báo nổi"
+                android:textColor="@color/live_text"
+                android:checked="true" />
+            <Button android:id="@+id/overlayCustomize" android:layout_width="match_parent" android:layout_height="40dp" android:text="TÙY CHỈNH" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                <Button android:id="@+id/overlayExport" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="XUẤT CẤU HÌNH" android:textSize="11sp" />
+                <Button android:id="@+id/overlayImport" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:text="NHẬP CẤU HÌNH" android:textSize="11sp" />
+            </LinearLayout>
+            <LinearLayout
+                android:id="@+id/overlayAdjustments"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <Button android:id="@+id/overlayTest" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:minWidth="0dp" android:padding="2dp" android:text="TEST" android:textSize="12sp" />
+                    <Button android:id="@+id/overlayMinus" android:layout_width="48dp" android:layout_height="40dp" android:minWidth="0dp" android:padding="0dp" android:text="−" android:textSize="18sp" />
+                    <Button android:id="@+id/overlayPlus" android:layout_width="48dp" android:layout_height="40dp" android:minWidth="0dp" android:padding="0dp" android:text="+" android:textSize="18sp" />
+                </LinearLayout>
+                <EditText android:id="@+id/overlayCount" android:layout_width="match_parent" android:layout_height="40dp" android:inputType="number" android:hint="Số khung (1-9)" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <CheckBox android:id="@+id/overlayGift" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Quà" />
+                    <CheckBox android:id="@+id/overlayLike" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Tim" />
+                    <CheckBox android:id="@+id/overlayFollow" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Follow" />
+                    <CheckBox android:id="@+id/overlayShare" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Share" />
+                </LinearLayout>
+                <Button android:id="@+id/overlayEditPosition" android:layout_width="wrap_content" android:layout_height="40dp" android:text="CHỈNH VỊ TRÍ" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <Button android:id="@+id/overlayPortrait" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:minWidth="0dp" android:padding="2dp" android:text="DỌC" android:textSize="12sp" />
+                    <Button android:id="@+id/overlayLandscape" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1" android:minWidth="0dp" android:padding="2dp" android:text="NGANG" android:textSize="12sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal">
+            <Button
+                android:id="@+id/start"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:backgroundTint="@color/live_green"
+                android:text="BẮT ĐẦU"
+                android:textColor="#FFFFFF" />
+            <Button
+                android:id="@+id/stop"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:backgroundTint="@color/live_red"
+                android:text="DỪNG"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:layout_marginBottom="12dp"
+            android:text="Khi đang chạy, bạn có thể khóa màn hình. Ứng dụng dùng kết nối monitor và không cần token."
+            android:textColor="@color/live_muted"
+            android:textSize="12sp" />
+    </LinearLayout>
+    </ScrollView>
+</FrameLayout>
+
